@@ -1,0 +1,105 @@
+# Platform manifest read by ROKO.
+# Upstream commits below are updated by scripts/sync_upstream.sh.
+schema_version: 1
+
+platform:
+  id: unitree_h2_edu
+  vendor: Unitree Robotics
+  models:
+    - id: h2
+      name: H2
+      type: humanoid
+      editions: [EDU]             # secondary development (SDK access) on H2 EDU only
+      variants: [h2_plus, h2x, h2d, h2a]
+  maintainer: MiRobot Global Pty Ltd
+  roko_adapter: roko/          # MiRobot integration layer (in progress)
+
+environment:
+  os: [ubuntu-20.04, ubuntu-22.04]
+  arch: [x86_64, aarch64]
+  ros2_distro: humble          # unitree_ros2 also supports foxy on Ubuntu 20.04
+  dds: cyclonedds
+  python_sdk: unitree_sdk2_python
+  firmware: unknown            # fill in the H2 EDU firmware versions this set is tested with
+
+components:
+  - name: unitree_sdk2
+    role: control_sdk               # examples in example/h2 and example/h2x
+    path: upstream/unitree_sdk2
+    source: https://github.com/unitreerobotics/unitree_sdk2
+    branch: main
+    include: subtree
+    upstream_commit: b7fec6020eb93d4c059a6edf19905e12a75a8d3d
+    license: BSD-3-Clause
+  - name: unitree_sdk2_python
+    role: python_sdk
+    path: upstream/unitree_sdk2_python
+    source: https://github.com/unitreerobotics/unitree_sdk2_python
+    branch: master
+    include: subtree
+    upstream_commit: 814556d15970dd2ecf1c9984e845ca02ab07e206
+    license: BSD-3-Clause
+  - name: unitree_ros2
+    role: ros2_interface
+    path: upstream/unitree_ros2
+    source: https://github.com/unitreerobotics/unitree_ros2
+    branch: master
+    include: subtree
+    upstream_commit: 668d1ec5a05d1c38d3306bdca7d59f2ba3581a88
+    license: BSD-3-Clause
+  - name: unitree_rl_mjlab
+    role: rl_training
+    path: upstream/unitree_rl_mjlab
+    source: https://github.com/unitreerobotics/unitree_rl_mjlab
+    branch: main
+    include: submodule
+    upstream_commit: 2d393b4a0b12fa03df4abe09fe63fa45c31675b3
+    license: Apache-2.0
+  - name: unitree_mujoco
+    role: simulator
+    path: upstream/unitree_mujoco
+    source: https://github.com/unitreerobotics/unitree_mujoco
+    branch: main
+    include: submodule
+    upstream_commit: 1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d
+    license: BSD-3-Clause
+  - name: unitree_sim_isaaclab
+    role: simulator
+    path: upstream/unitree_sim_isaaclab
+    source: https://github.com/unitreerobotics/unitree_sim_isaaclab
+    branch: main
+    include: submodule
+    upstream_commit: bd3c1c4ec20128c6f8de85f74e8fbe05307aea12
+    license: Apache-2.0
+  - name: unitree_ros
+    role: robot_description
+    path: upstream/unitree_ros
+    source: https://github.com/unitreerobotics/unitree_ros
+    branch: master
+    include: submodule
+    upstream_commit: 9f64f72886f224f1b9fb040aac9fa80c68864c99
+    license: BSD-3-Clause
+  - name: unitree_model
+    role: robot_description
+    path: upstream/unitree_model
+    source: https://github.com/unitreerobotics/unitree_model
+    branch: main
+    include: submodule
+    upstream_commit: b6a8942b0803b6c137e58cef12beb4b03e4a2fa7
+    license: BSD-3-Clause
+  - name: xr_teleoperate
+    role: teleoperation
+    path: upstream/xr_teleoperate
+    source: https://github.com/unitreerobotics/xr_teleoperate
+    branch: main
+    include: submodule
+    upstream_commit: 7e5026e4732cf166bcd1210d7958a75575d5fc95
+    license: Apache-2.0
+  - name: uni_calib
+    role: tool
+    path: upstream/uni_calib
+    source: https://github.com/unitreerobotics/uni_calib
+    branch: main
+    include: submodule
+    upstream_commit: fce02db1a5c5eb0eb8eaf64ea27b0b02e17a3345
+    license: Apache-2.0

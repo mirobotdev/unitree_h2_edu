@@ -1,0 +1,49 @@
+name: Sync upstream Unitree code
+
+on:
+  schedule:
+    - cron: "17 21 * * 0"   # Mondays 08:17 Sydney (AEDT)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: false
+          lfs: false
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898231+github-actions[bot]@users.noreply.github.com"
+          git checkout -B upstream-sync
+
+      - name: Pull latest Unitree code
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+        run: ./scripts/sync_upstream.sh
+
+      - name: Open pull request if anything changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(git rev-list --count origin/main..HEAD)" -eq 0 ]; then
+            echo "Already up to date."; exit 0
+          fi
+          git push --force origin upstream-sync
+          if gh pr view upstream-sync --json state -q .state 2>/dev/null | grep -q OPEN; then
+            echo "Updated existing pull request."
+          else
+            gh pr create --base main --head upstream-sync \
+              --title "Sync with latest Unitree Robotics code" \
+              --body "Automated weekly sync of \`upstream/\` from the unitreerobotics repositories. Review the changes and merge to update \`main\`."
+          fi
